@@ -1,0 +1,13 @@
+$ErrorActionPreference = "Stop"
+
+$Root = "C:\share\trade\themeflow"
+$RuntimePython = Join-Path $Root ".venv-runtime\Scripts\python.exe"
+$Python = if (Test-Path $RuntimePython) { $RuntimePython } else { "D:\Hermes\python\cpython-3.11.15-windows-x86_64-none\python.exe" }
+
+Push-Location $Root
+try {
+  & $Python -m themeflow.cli tdx-server-refresh --mode auto
+}
+finally {
+  Pop-Location
+}

@@ -1,0 +1,9 @@
+{
+  "_comment": "ThemeFlow V4 D2: manual turnover-unit overrides for f10/price 8-column files. scale=100 -> turnover column is percent; scale=1 -> decimal ratio. Only for files the automatic rule cannot resolve (see mcap_scale_flags in l1_radar_latest.json).",
+  "overrides": {
+    "601628": {
+      "scale": 100,
+      "reason": "中国人寿：百分制但10年最大日换手<1.0，自动规则无法区分"
+    }
+  }
+}

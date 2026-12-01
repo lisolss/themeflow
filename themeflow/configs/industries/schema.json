@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "required": [
+    "industry_id", "name", "aliases", "exclusions", "keywords", "synonyms",
+    "supply_chain", "drivers", "indicators", "event_taxonomy", "transmission_graph",
+    "companies", "claim_templates", "invalidators", "sources", "support_paths",
+    "counter_paths", "tracking_policy", "alert_policy"
+  ],
+  "properties": {
+    "industry_id": {"type": "string", "minLength": 1},
+    "name": {"type": "string", "minLength": 1},
+    "aliases": {"type": "array"},
+    "exclusions": {"type": "array"},
+    "keywords": {"type": "array", "minItems": 1},
+    "synonyms": {"type": "array"},
+    "supply_chain": {"type": "array", "minItems": 1},
+    "drivers": {"type": "array", "minItems": 1},
+    "indicators": {"type": "array", "minItems": 1},
+    "event_taxonomy": {"type": "object", "minProperties": 1},
+    "transmission_graph": {"type": "array", "minItems": 1},
+    "companies": {"type": "array", "minItems": 1},
+    "claim_templates": {"type": "array", "minItems": 1},
+    "invalidators": {"type": "array", "minItems": 1},
+    "sources": {"type": "array", "minItems": 1},
+    "support_paths": {"type": "array", "minItems": 1},
+    "counter_paths": {"type": "array", "minItems": 1},
+    "tracking_policy": {"type": "object"},
+    "alert_policy": {"type": "object"}
+  },
+  "additionalProperties": true
+}

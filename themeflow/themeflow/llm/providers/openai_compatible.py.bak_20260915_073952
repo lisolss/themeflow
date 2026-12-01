@@ -1,0 +1,54 @@
+﻿from __future__ import annotations
+
+import json
+import urllib.request
+from dataclasses import dataclass, field
+from typing import Any
+
+
+@dataclass(slots=True)
+class OpenAICompatibleProvider:
+    base_url: str
+    api_key: str
+    model_id: str
+    dry_run: bool = False
+    timeout: int = 120
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    def chat(self, system: str, user: str) -> dict[str, Any]:
+        if self.dry_run:
+            return {"dry_run": True, "model": self.model_id, "system": system, "user": user, "extra": self.extra}
+        payload_dict = {
+            "model": self.model_id,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+        payload_dict.update(self.extra)
+        # DeepSeek 推理模型：reasoning_content 会先消耗 max_completion_tokens，
+        # 上限过低会返回空 content。未显式配置时给足余量。
+        payload_dict.setdefault("max_completion_tokens", 8000)
+        payload = json.dumps(payload_dict).encode("utf-8")
+        req = urllib.request.Request(
+            self.base_url.rstrip("/") + "/chat/completions",
+            data=payload,
+            headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310 - user configured endpoint
+            data = json.loads(resp.read().decode("utf-8"))
+        return _normalize_choice(data)
+
+
+def _normalize_choice(data: dict[str, Any]) -> dict[str, Any]:
+    """推理模型可能只返回 reasoning_content；补一个 content 兜底，避免调用方拿到空串。"""
+    choices = data.get("choices")
+    if isinstance(choices, list) and choices and isinstance(choices[0], dict):
+        message = choices[0].get("message")
+        if isinstance(message, dict):
+            if not str(message.get("content") or "").strip():
+                reasoning = str(message.get("reasoning_content") or "").strip()
+                if reasoning:
+                    message["content"] = reasoning
+    return data

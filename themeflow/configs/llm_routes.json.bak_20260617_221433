@@ -1,0 +1,33 @@
+﻿{
+  "tasks": {
+    "message_extract": "codex-5.5",
+    "event_normalize": "codex-5.5",
+    "theme_match": "codex-5.5",
+    "thesis_update": "codex-5.5",
+    "pool_proposal": "codex-5.5",
+    "state_explain": "claude-opus-4-7-max-ops",
+    "resurrection_review": "codex-5.5",
+    "human_briefing": "codex-5.5",
+    "report_render": "gemini-3.1-pro"
+  },
+  "providers": {
+    "codex-5.5": {
+      "type": "openai_compatible",
+      "base_url_env": "CODEX_PROXY_BASE_URL",
+      "api_key_env": "CODEX_PROXY_KEY",
+      "model_id": "codex-5.5"
+    },
+    "claude-opus-4-7-max-ops": {
+      "type": "openai_compatible",
+      "base_url_env": "CLAUDE_PROXY_BASE_URL",
+      "api_key_env": "CLAUDE_PROXY_KEY",
+      "model_id": "claude-opus-4-7",
+      "extra": {"ops_mode": "max"}
+    },
+    "gemini-3.1-pro": {
+      "type": "gemini",
+      "api_key_env": "GEMINI_API_KEY",
+      "model_id": "gemini-3.1-pro-preview"
+    }
+  }
+}

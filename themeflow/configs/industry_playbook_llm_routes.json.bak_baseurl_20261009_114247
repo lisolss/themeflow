@@ -1,0 +1,18 @@
+{
+  "tasks": {
+    "playbook_generation": "deepseek"
+  },
+  "providers": {
+    "deepseek": {
+      "type": "openai_compatible",
+      "base_url_env": "DEEPSEEK_BASE_URL",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "model_id": "deepseek-flash",
+      "extra": {
+        "max_completion_tokens": 8000
+      }
+    }
+  },
+  "fallback_provider": "deepseek",
+  "max_retries": 3
+}

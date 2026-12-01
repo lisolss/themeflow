@@ -1,0 +1,70 @@
+{
+  "project_root": "C:/share/trade/themeflow",
+  "market_root": "F:/share/trade_data/market",
+  "info_root": "F:/share/trade_data/info",
+  "reports_root": "C:/share/trade/themeflow/reports",
+  "effectiveness_history": "C:/share/trade/themeflow/data/memory/effectiveness_history.jsonl",
+  "human_pre_review_news_sources": [
+    "F:/share/trade_data/info/telegram_messages",
+    "C:/share/tools/telegram_messages"
+  ],
+  "storage": {
+    "backend": "sqlite",
+    "path": "C:/share/trade/themeflow/data/themeflow.db",
+    "duckdb_future_path": "C:/share/trade/themeflow/data/themeflow.duckdb"
+  },
+  "evaluation": {
+    "phases": [
+      "pre_market",
+      "intraday",
+      "post_market"
+    ],
+    "buy_requires_funds_confirmation": true,
+    "llm_can_trigger_state": false,
+    "human_decision_required_for": []
+  },
+  "control_mode": {
+    "signal_execution": "full_auto",
+    "human_review_default": false,
+    "review_required_for": [],
+    "manual_override_enabled": true,
+    "parameter_apply": "review_required",
+    "llm_can_trigger_state": false
+  },
+  "reports": {
+    "point_in_time": true,
+    "append_only_ledgers": true
+  },
+  "benchmark": {
+    "policy": "first_valid",
+    "candidates": [
+      "399300",
+      "399001",
+      "399006"
+    ],
+    "min_rows": 2,
+    "fail_closed": true
+  },
+  "event_memory": {
+    "retention_trading_days": 10
+  },
+  "live_news": {
+    "fast_fetch_enabled": false,
+    "tools_root": "C:/share/tools",
+    "python_executable": "python",
+    "fetch_script": "C:/share/tools/fetch_tg.py",
+    "min_fetch_interval_seconds": 90,
+    "fetch_timeout_seconds": 45,
+    "trigger_leader_change_pct": 0.05,
+    "trigger_avg_change_pct": 0.03,
+    "trigger_confirmed_count": 3,
+    "trigger_confirmed_breadth": 0.2,
+    "trigger_capital_intensity": 0.45
+  },
+  "theme_discovery": {
+    "event_score_min": 0.45,
+    "capital_score_min": 0.45,
+    "p2_score_min": 0.75,
+    "p4_score_min": 0.55
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "industry_id": "industry_placeholder",
+  "name": "创新药",
+  "aliases": ["创新医药"],
+  "exclusions": ["传统仿制药纯消费"],
+  "keywords": [
+    {"term": "创新药", "confidence": 0.95, "discovery_reason": "行业标准名称"},
+    {"term": "license-out", "confidence": 0.88, "discovery_reason": "BD事件关键词"}
+  ],
+  "synonyms": [
+    {"term": "创新医药", "confidence": 0.9, "discovery_reason": "常用别名"}
+  ],
+  "supply_chain": [
+    {"stage": "研发", "entities": ["创新药企业", "CRO"]},
+    {"stage": "商业化", "entities": ["医院", "医保"]}
+  ],
+  "drivers": [
+    {"driver_id": "driver_bd", "name": "BD兑现", "category": "company", "confidence": 0.9, "discovery_reason": "行业关键驱动"},
+    {"driver_id": "driver_policy", "name": "政策准入", "category": "policy", "confidence": 0.9, "discovery_reason": "支付和准入驱动"}
+  ],
+  "indicators": [
+    {"indicator_id": "indicator_bd_upfront", "name": "BD首付款", "unit": "CNY", "frequency": "event_driven", "timing": "leading", "lag_days": 30, "source_refs": ["source:company"], "confidence": 0.85, "discovery_reason": "验证BD质量"},
+    {"indicator_id": "indicator_sales", "name": "核心产品销售额", "unit": "CNY", "frequency": "quarterly", "timing": "lagging", "lag_days": 90, "source_refs": ["source:company"], "confidence": 0.85, "discovery_reason": "验证商业化兑现"}
+  ],
+  "event_taxonomy": {
+    "licensing_bd": ["license-out", "首付款"],
+    "approval_regulatory": ["获批", "医保"]
+  },
+  "transmission_graph": [
+    {"from": "catalyst", "to": "driver_bd"},
+    {"from": "driver_bd", "to": "indicator_bd_upfront"},
+    {"from": "indicator_bd_upfront", "to": "company_earnings"}
+  ],
+  "companies": [
+    {"code": "688235", "name": "百济神州", "exposure": "direct", "chain_stage": "商业化", "confidence": 0.8, "discovery_reason": "核心产品商业化", "source_refs": ["source:company"]},
+    {"code": "603259", "name": "药明康德", "exposure": "indirect", "chain_stage": "研发服务", "confidence": 0.75, "discovery_reason": "研发服务订单", "source_refs": ["source:company"]}
+  ],
+  "claim_templates": [
+    {"claim_id": "claim_commercialization", "statement": "创新药商业化正在改善", "support_path_ids": ["support_bd"], "counter_path_ids": ["counter_policy"], "invalidator_ids": ["invalidator_sales"], "next_verification": "下一季度核心产品销售"}
+  ],
+  "invalidators": [
+    {"invalidator_id": "invalidator_sales", "condition": "核心产品销售连续低于预期", "source_refs": ["source:company"]}
+  ],
+  "sources": [
+    {"source_id": "source:official", "source_family": "official", "source_type": "official", "tier": "S", "url": "https://example.com/official", "query_template": "创新药 政策 site:gov.cn", "frequency": "daily"},
+    {"source_id": "source:company", "source_family": "company", "source_type": "company", "tier": "A", "url": "https://example.com/company", "query_template": "创新药 公司公告 首付款", "frequency": "quarterly"}
+  ],
+  "support_paths": [
+    {"path_id": "support_bd", "nodes": ["catalyst", "driver_bd", "indicator_bd_upfront", "company_earnings"]}
+  ],
+  "counter_paths": [
+    {"path_id": "counter_policy", "nodes": ["catalyst", "driver_policy", "invalidator_sales"]}
+  ],
+  "tracking_policy": {"frequencies": ["hourly", "daily", "weekly", "quarterly"]},
+  "alert_policy": {"levels": ["L1", "L2", "R"], "material_change_only": true}
+}

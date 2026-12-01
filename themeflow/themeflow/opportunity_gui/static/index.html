@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThemeFlow 行业机会控制台</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">THEMEFLOW / CYCLE V2 L2 COCKPIT</div>
+      <h1>行业机会控制台 · L2 周期深度驾驶舱</h1>
+      <p>独立运行于 8766 端口 · 行业周期阶段 / L1→L4 预期阶梯 / 每周 Delta 复核 / 证伪剔除（不含个股技术面买卖点）</p>
+    </div>
+    <div class="top-actions">
+      <a class="button" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">返回 L1 全市场雷达 (:8765)</a>
+      <label class="switch"><input id="archivedToggle" type="checkbox"><span>显示已归档</span></label>
+      <button id="refreshBtn" class="button primary" type="button">刷新</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="stats" id="stats">
+      <div class="stat"><span>活跃行业</span><strong id="activeCount">-</strong></div>
+      <div class="stat"><span>已归档</span><strong id="archivedCount">-</strong></div>
+      <div class="stat"><span>Telegram</span><strong id="telegramStatus">-</strong></div>
+      <div class="stat"><span>历史回补</span><strong id="backfillStatus">-</strong></div>
+      <div class="stat"><span>LLM</span><strong id="llmStatus">-</strong></div>
+    </section>
+
+    <section class="panel shadow-panel">
+      <div id="shadowSummary"><div class="shadow-head"><b>影子阶段</b><span class="muted">加载中…</span></div></div>
+    </section>
+
+    <section class="layout">
+      <div class="main-column">
+        <section class="panel add-panel">
+          <div class="panel-heading">
+            <div><span class="section-kicker">WATCH REGISTRY</span><h2>添加持续跟踪行业</h2></div>
+            <span class="muted">只输入行业名称</span>
+          </div>
+          <form id="addForm" class="add-form">
+            <input id="industryName" required maxlength="80" placeholder="例如：创新药" autocomplete="off">
+            <button class="button primary" type="submit">添加行业</button>
+          </form>
+          <div id="addMessage" class="message" role="status"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div><span class="section-kicker">INDUSTRIES</span><h2>行业管理</h2></div>
+            <span id="listMeta" class="muted">加载中</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>行业</th><th>状态</th><th>阶段（真实 → 影子）</th><th>Playbook</th><th>跟踪</th><th>验证</th><th>操作</th></tr></thead>
+              <tbody id="industryRows"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <aside class="detail-column">
+        <section class="panel detail-panel">
+          <div class="panel-heading"><div><span class="section-kicker">DETAIL</span><h2 id="detailTitle">选择一个行业</h2></div><span id="detailStatus" class="status-pill">-</span></div>
+          <div id="detailBody" class="empty">从左侧选择行业查看详情。</div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <!-- 页内模态框：替代 window.confirm / window.prompt（部分环境禁用原生对话框） -->
+  <div id="modalOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">确认</h3>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-field" id="modalField" style="display:none">
+        <label id="modalInputLabel" for="modalInput">操作人标识</label>
+        <input id="modalInput" type="text" maxlength="80" autocomplete="off">
+      </div>
+      <div class="modal-actions">
+        <button id="modalCancel" class="button" type="button">取消</button>
+        <button id="modalConfirm" class="button primary" type="button">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="operationStatus" class="operation-status" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

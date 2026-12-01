@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite
+*.duckdb
+data/
+logs/
+.env
+.venv-runtime/
+configs/.env
+configs/llm_secrets.local.json
+configs/llm_secrets.local.json.*.bak
+configs/telegram_fetch.local.ini
+reports/backtest/

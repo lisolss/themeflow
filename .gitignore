@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv*/
+*.db
+*.sqlite
+*.duckdb
+data/
+logs/
+backups/
+recovery/
+reports/
+.env
+*.local.ini
+*.local.json
+llm_secrets.local.json*

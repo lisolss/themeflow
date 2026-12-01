@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThemeFlow 控制台</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="nav">
+      <div class="brand">
+        <strong>ThemeFlow</strong>
+        <span>本地控制台</span>
+      </div>
+      <button class="nav-item active" data-page="cycle-radar" type="button">行业周期雷达 (L1)</button>
+      <button class="nav-item" data-page="workbench" type="button">工作台</button>
+      <button class="nav-item" data-page="signals" type="button">信号中心</button>
+      <button class="nav-item" data-page="rotation" type="button">轮动雷达</button>
+      <button class="nav-item" data-page="review" type="button">人工复核</button>
+      <button class="nav-item" data-page="theme" type="button">题材详情</button>
+      <button class="nav-item" data-page="adaptive" type="button">参数回测</button>
+      <button class="nav-item" data-page="runs" type="button">运行中心</button>
+      <button class="nav-item" data-page="status" type="button">系统状态</button>
+      <button class="nav-item" data-page="config" type="button">配置</button>
+      <button class="nav-item" data-page="log" type="button">开发日志</button>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">工作台</h1>
+          <p id="runtimeMeta">加载中</p>
+        </div>
+        <button id="refreshBtn" type="button">刷新</button>
+      </header>
+
+      <section id="page-cycle-radar" class="page active">
+        <div class="cycle-hero">
+          <div>
+            <strong>ThemeFlow V4 · 行业反转跟踪 (预期先行)</strong>
+            <div class="muted" id="cycleRadarMeta">加载中...</div>
+          </div>
+          <div class="toolbar-actions">
+            <a class="button secondary" href="http://127.0.0.1:8766/" target="_blank" rel="noopener">打开 L2 自选深跟舱 (:8766)</a>
+            <button id="cycleRadarRefreshBtn" type="button">立即刷新周期雷达</button>
+          </div>
+        </div>
+        <div class="cycle-stage-bar" id="cycleStageBar"></div>
+        <div class="cycle-boards">
+          <div class="panel">
+            <div class="panel-title"><h2>反转榜</h2><span>反转预期 / 反转确认 · 新闻互证 + 市场认可</span></div>
+            <div class="table-wrap"><table><thead><tr><th>赛道</th><th>阶段</th><th>相对龙头 RS</th><th>位置 · 本周变化</th><th>操作</th></tr></thead><tbody id="cycleEarlyBody"></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><h2>景气延续 / 休整</h2><span>已确认过的反转，继续跟踪</span></div>
+            <div class="table-wrap"><table><thead><tr><th>赛道</th><th>阶段</th><th>相对龙头 RS</th><th>位置 · 本周变化</th><th>操作</th></tr></thead><tbody id="cycleExpansionBody"></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><h2>强势榜（非反转）&amp; 已剔除</h2><span>高位强势/二次加速，不算反转 · 假反转剔除</span></div>
+            <div class="table-wrap"><table><thead><tr><th>赛道</th><th>阶段</th><th>相对龙头 RS</th><th>位置 · 原因</th><th>操作</th></tr></thead><tbody id="cycleCoolingBody"></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><h2>过热榜</h2><span>确定性过高 = 高位离场参考</span></div>
+            <div class="table-wrap"><table><thead><tr><th>赛道</th><th>阶段</th><th>相对龙头 RS</th><th>位置 · 过热症状</th><th>操作</th></tr></thead><tbody id="cyclePricedBody"></tbody></table></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="cycle-filter-row">
+            <strong>全市场标准赛道明细 (V4 · 流通市值龙头 · 相对基准)</strong>
+            <select id="cycleArchetypeFilter">
+              <option value="ALL">全部类型</option>
+              <option value="cyclical">周期困境反转 (Cyclical)</option>
+              <option value="secular">成长渗透率 (Secular)</option>
+              <option value="defensive">防御型 (Defensive)</option>
+            </select>
+            <input id="cycleSearchInput" type="search" placeholder="搜索赛道或核心中军代码/名称...">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>赛道</th><th>周期阶段</th><th>预期阶梯</th><th>RS20/60 (中军 | 300)</th><th>中军强弱与宽度</th><th>3Y位置 / 3Y拥挤</th><th>F10 (毛利/营收/CapEx)</th><th>流通市值中军参考</th><th>L2联动</th></tr>
+              </thead>
+              <tbody id="cycleAllBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-workbench" class="page">
+        <section class="metrics" aria-label="market overview">
+          <div class="metric"><span>注意力</span><strong id="attentionState">-</strong></div>
+          <div class="metric"><span>基准</span><strong id="benchmarkState">-</strong></div>
+          <div class="metric"><span>信号</span><strong id="signalsCount">-</strong></div>
+          <div class="metric"><span>行情</span><strong id="quoteState">-</strong></div>
+          <div class="metric"><span>题材发现</span><strong id="discoveryState">-</strong></div>
+        </section>
+
+        <section class="grid two">
+          <section class="panel">
+            <div class="panel-title">
+              <h2>今日信号</h2>
+              <button class="link-button" data-page-link="signals" type="button">打开信号中心</button>
+            </div>
+            <div id="workbenchSignals" class="compact-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <h2>题材发现提醒</h2>
+              <span>P2/P4 · 与正式信号分开</span>
+            </div>
+            <div id="workbenchDiscovery" class="compact-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <h2>市场格局</h2>
+            </div>
+            <div class="kv"><span>主导题材</span><strong id="leadingThemes">-</strong></div>
+            <div id="hotThemesPreview" class="radar-list"></div>
+            <div class="tag-list" id="blockedThemes"></div>
+          </section>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>待处理</h2>
+            <button class="link-button" data-page-link="review" type="button">打开复核中心</button>
+          </div>
+          <div id="todoList" class="todo-list"></div>
+        </section>
+      </section>
+
+      <section id="page-signals" class="page">
+        <section class="panel">
+          <div class="panel-title">
+            <h2>交易信号</h2>
+            <div class="title-actions">
+              <span id="signalsPanelStatus" class="panel-freshness"></span>
+              <span id="dailyMeta">-</span>
+            </div>
+          </div>
+          <div class="signal-source-bar">
+            <div class="segmented-control" aria-label="signal source">
+              <button class="source-toggle active" data-signal-source="official" type="button">正式信号</button>
+              <button class="source-toggle" data-signal-source="second_wave" type="button">二波筛选</button>
+              <button class="source-toggle" data-signal-source="discovery" type="button">题材发现</button>
+            </div>
+            <span id="signalSourceMeta">-</span>
+          </div>
+          <div class="filters">
+            <button class="filter active" data-priority="ALL" type="button">全部</button>
+            <button class="filter" data-priority="P0" type="button">P0</button>
+            <button class="filter" data-priority="P1" type="button">P1</button>
+            <button class="filter" data-priority="P2" type="button">P2</button>
+            <button class="filter" data-priority="P4" type="button">观察</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>优先级</th>
+                  <th>题材</th>
+                  <th>状态</th>
+                  <th>分数</th>
+                  <th>龙头</th>
+                  <th>Why Now</th>
+                  <th>复核</th>
+                </tr>
+              </thead>
+              <tbody id="signalsBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination-bar">
+            <span id="signalsPageMeta">等待信号数据</span>
+            <div class="pagination-actions">
+              <button id="signalsPrevBtn" type="button">上一页</button>
+              <button id="signalsNextBtn" type="button">下一页</button>
+            </div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>候选信号池</h2>
+            <span>展示正式候选、题材发现 P2/P4 提醒和被合并信号</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>状态</th>
+                  <th>题材</th>
+                  <th>子题材</th>
+                  <th>信号</th>
+                  <th>触发</th>
+                  <th>证据</th>
+                  <th>原因</th>
+                </tr>
+              </thead>
+              <tbody id="candidateSignalsBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>热门题材雷达</h2>
+            <span>热门不等于买入，等待资金确认和状态切换</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>排名</th>
+                  <th>题材</th>
+                  <th>状态</th>
+                  <th>资金份额</th>
+                  <th>交易信号</th>
+                  <th>诊断</th>
+                </tr>
+              </thead>
+              <tbody id="hotThemesBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="page-rotation" class="page">
+        <section class="metrics" aria-label="rotation overview">
+          <div class="metric"><span>市场状态</span><strong id="rotationAttentionState">-</strong></div>
+          <div class="metric"><span>主导题材</span><strong id="rotationMainTheme">-</strong></div>
+          <div class="metric"><span>轮动候选</span><strong id="rotationCandidateCount">-</strong></div>
+          <div class="metric"><span>可交易信号</span><strong id="rotationExecutableCount">-</strong></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>支线反馈候选</h2>
+            <div class="title-actions">
+              <span id="rotationPanelStatus" class="panel-freshness"></span>
+              <span>观察层，不直接改变 P0/P1/P2 决策闸门</span>
+            </div>
+          </div>
+          <div id="rotationSummary" class="rotation-summary"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>题材</th>
+                  <th>资金排名</th>
+                  <th>支线分</th>
+                  <th>证据</th>
+                  <th>缺口</th>
+                  <th>原状态</th>
+                  <th>观察结论</th>
+                </tr>
+              </thead>
+              <tbody id="rotationCandidatesBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>市场热度对照</h2>
+            <span>用于区分主线、卡位和支线反馈</span>
+          </div>
+          <div id="rotationHotThemes" class="rotation-grid"></div>
+        </section>
+      </section>
+
+      <section id="page-review" class="page">
+        <section class="metrics review-metrics" aria-label="review workload">
+          <div class="metric"><span>待复核</span><strong id="reviewPending">-</strong></div>
+          <div class="metric"><span>P0/P1</span><strong id="reviewHighPriority">-</strong></div>
+          <div class="metric"><span>已复核</span><strong id="reviewDone">-</strong></div>
+          <div class="metric"><span>过期</span><strong id="reviewExpired">-</strong></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>人工复核队列</h2>
+            <div class="title-actions">
+              <span id="reviewPanelStatus" class="panel-freshness"></span>
+              <span id="reviewLedgerPath">-</span>
+              <button data-run-task="llm_pre_review" type="button">LLM 预复核</button>
+            </div>
+          </div>
+          <div id="llmPreReviewTaskStatus" class="review-task-status"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>状态</th>
+                  <th>优先级</th>
+                  <th>题材</th>
+                  <th>分数</th>
+                  <th>Why Now</th>
+                  <th>LLM 预复核 / 人工判断</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="reviewBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="page-theme" class="page">
+        <section class="panel">
+          <div class="panel-title">
+            <h2 id="themeTitle">题材详情</h2>
+            <div class="title-actions">
+              <span id="themePanelStatus" class="panel-freshness"></span>
+              <span id="themeMeta">从信号中心选择题材</span>
+            </div>
+          </div>
+          <div class="theme-tabs">
+            <button class="theme-tab active" data-theme-tab="overview" type="button">概览</button>
+            <button class="theme-tab" data-theme-tab="timeline" type="button">演进时间线</button>
+            <button class="theme-tab" data-theme-tab="evidence" type="button">证据</button>
+            <button class="theme-tab" data-theme-tab="pool" type="button">股池</button>
+          </div>
+          <div id="themeOverview" class="theme-section active"></div>
+          <div id="themeTimeline" class="theme-section"></div>
+          <div id="themeEvidence" class="theme-section"></div>
+          <div id="themePool" class="theme-section"></div>
+        </section>
+      </section>
+
+      <section id="page-runs" class="page">
+        <section class="panel">
+          <div class="panel-title">
+            <h2>自动计划</h2>
+            <span>由 Windows 计划任务按配置执行</span>
+          </div>
+          <div id="schedulerCards" class="run-grid"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>运行中心</h2>
+            <span>所有运行任务需要确认</span>
+          </div>
+          <div id="runCards" class="run-grid"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>任务记录</h2>
+          </div>
+          <div id="taskList" class="task-list"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>最新产物</h2>
+          </div>
+          <div id="taskArtifacts" class="artifact-list"></div>
+        </section>
+      </section>
+
+      <section id="page-adaptive" class="page">
+        <section class="panel">
+          <div class="panel-title">
+            <h2>近期自适应参数</h2>
+            <div class="title-actions">
+              <button data-run-task="adaptive_backtest" type="button">开始回测</button>
+              <button data-adaptive-refresh type="button">刷新结果</button>
+              <span id="adaptiveMeta">等待回测产物</span>
+            </div>
+          </div>
+          <div id="adaptiveSummary" class="config-summary"></div>
+          <div id="adaptiveRunStatus" class="adaptive-run-status"></div>
+          <div id="adaptiveDataAudit" class="status-grid"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Profile</th>
+                  <th>综合</th>
+                  <th>5日</th>
+                  <th>10日</th>
+                  <th>20日</th>
+                  <th>风险</th>
+                  <th>参数摘要</th>
+                  <th>应用</th>
+                </tr>
+              </thead>
+              <tbody id="adaptiveProfilesBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel second-wave-panel">
+          <div class="panel-title">
+            <h2>板块二波专项回测</h2>
+            <div class="title-actions">
+              <button data-run-task="second_wave_backtest" type="button">开始二波回测</button>
+              <button data-second-wave-refresh type="button">刷新二波结果</button>
+              <span id="secondWavePanelStatus" class="panel-freshness"></span>
+              <span id="secondWaveMeta">等待二波回测产物</span>
+            </div>
+          </div>
+          <div class="second-wave-controls">
+            <label>开始日期<input id="secondWaveStartDate" type="date"></label>
+            <label>结束日期<input id="secondWaveEndDate" type="date"></label>
+            <label>周期
+              <select id="secondWaveHorizons" multiple size="3">
+                <option value="3" selected>T+3</option>
+                <option value="5" selected>T+5</option>
+                <option value="10">T+10</option>
+              </select>
+            </label>
+            <label>样本范围
+              <select id="secondWaveSampleScope">
+                <option value="all">all 全部</option>
+                <option value="resurrection">resurrection 复活</option>
+                <option value="fake_rebound">fake_rebound 假反弹</option>
+                <option value="dormant_candidate">dormant_candidate 沉寂候选</option>
+              </select>
+            </label>
+            <label>优化模式
+              <select id="secondWaveOptimizerMode">
+                <option value="coarse_to_fine">coarse_to_fine 粗到细</option>
+                <option value="walk_forward">walk_forward 滚动验证</option>
+                <option value="successive_halving">successive_halving 逐轮淘汰</option>
+                <option value="full_grid">full_grid 全组合审计</option>
+              </select>
+            </label>
+            <label>最大组合数<input id="secondWaveMaxCombinations" type="number" min="1" step="1000" value="20000"></label>
+            <label>并行工作器<input id="secondWaveMaxWorkers" type="number" min="1" max="32" step="1" value="4"></label>
+            <label>并行后端
+              <select id="secondWaveParallelBackend">
+                <option value="process" selected>process 多进程</option>
+                <option value="thread">thread 线程</option>
+                <option value="serial">serial 单进程</option>
+              </select>
+            </label>
+            <label>应用最小召回<input id="secondWaveProfileMinRecall" type="number" min="0" max="1" step="0.01" value="0.15"></label>
+            <label>应用最小样本<input id="secondWaveProfileMinSampleCount" type="number" min="0" step="1" value="50"></label>
+            <label>应用最小交易<input id="secondWaveProfileMinTradeCount" type="number" min="0" step="1" value="10"></label>
+            <label class="checkbox-label"><input id="secondWaveAllowExcessive" type="checkbox">允许超限</label>
+          </div>
+          <div id="secondWaveSummary" class="config-summary"></div>
+          <div id="secondWaveActiveProfile" class="status-grid"></div>
+          <div id="secondWaveRunStatus" class="adaptive-run-status"></div>
+          <div id="secondWaveDataAudit" class="status-grid"></div>
+          <div id="secondWaveProfileCards" class="second-wave-cards"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><button class="table-sort" data-second-wave-sort="rank" type="button">Rank</button></th>
+                  <th>Profile</th>
+                  <th><button class="table-sort" data-second-wave-sort="score" type="button">综合</button></th>
+                  <th><button class="table-sort" data-second-wave-sort="mean_excess_return" type="button">平均收益</button></th>
+                  <th><button class="table-sort" data-second-wave-sort="win_rate" type="button">胜率</button></th>
+                  <th><button class="table-sort" data-second-wave-sort="avg_leader_excess" type="button">龙头超额</button></th>
+                  <th><button class="table-sort" data-second-wave-sort="resurrection_precision" type="button">精确率</button></th>
+                  <th><button class="table-sort" data-second-wave-sort="resurrection_recall" type="button">召回</button></th>
+                  <th><button class="table-sort" data-second-wave-sort="fake_rebound_filter_rate" type="button">假反弹过滤</button></th>
+                  <th><button class="table-sort" data-second-wave-sort="max_drawdown" type="button">回撤</button></th>
+                  <th><button class="table-sort" data-second-wave-sort="selected_count" type="button">入选</button></th>
+                  <th>首要过滤</th>
+                  <th>错过归因</th>
+                  <th>风险</th>
+                  <th>参数摘要</th>
+                  <th>应用</th>
+                </tr>
+              </thead>
+              <tbody id="secondWaveProfilesBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="page-status" class="page">
+        <section class="panel">
+          <div class="panel-title">
+            <h2>系统状态</h2>
+            <span id="statusPanelStatus" class="panel-freshness"></span>
+          </div>
+          <div id="systemStatus" class="status-grid"></div>
+        </section>
+      </section>
+
+      <section id="page-config" class="page">
+        <section class="panel">
+          <div class="panel-title">
+            <h2>配置</h2>
+            <button id="saveConfigBtn" type="button">保存配置</button>
+          </div>
+          <div id="configSummary" class="config-summary"></div>
+          <textarea id="configEditor" spellcheck="false"></textarea>
+          <p id="configStatus" class="status-line"></p>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>分级 LLM 路由</h2>
+            <button id="saveLLMConfigBtn" type="button">保存 LLM 路由</button>
+          </div>
+          <textarea id="llmConfigEditor" spellcheck="false"></textarea>
+          <p id="llmConfigStatus" class="status-line"></p>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>LLM 本地密钥</h2>
+            <button id="saveLLMSecretsBtn" type="button">保存本地密钥</button>
+          </div>
+          <div id="llmSecretsSummary" class="config-summary"></div>
+          <div class="form-grid">
+            <label>Base URL
+              <input id="llmBaseUrlInput" placeholder="https://gaccode.com/codex/v1">
+            </label>
+            <label>API Key
+              <input id="llmApiKeyInput" type="password" placeholder="只写入本地 llm_secrets.local.json，不回显">
+            </label>
+          </div>
+          <p id="llmSecretsStatus" class="status-line"></p>
+        </section>
+      </section>
+
+      <section id="page-log" class="page">
+        <section class="panel">
+          <div class="panel-title">
+            <h2>开发日志</h2>
+            <button id="appendLogBtn" type="button">记录</button>
+          </div>
+          <div class="log-controls">
+            <select id="logArea">
+              <option value="gui">gui</option>
+              <option value="data">data</option>
+              <option value="strategy">strategy</option>
+              <option value="bug">bug</option>
+              <option value="validation">validation</option>
+            </select>
+            <textarea id="logInput" class="log-input" placeholder="记录本轮迭代、验证结果或后续问题"></textarea>
+          </div>
+          <pre id="developmentLog"></pre>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <h2 id="confirmTitle">确认</h2>
+      <div id="confirmBody"></div>
+      <div class="modal-actions">
+        <button id="cancelConfirmBtn" type="button">取消</button>
+        <button id="acceptConfirmBtn" type="button">确认运行</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/gui_state.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

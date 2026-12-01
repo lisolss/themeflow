@@ -1,0 +1,60 @@
+{
+  "version": "v4.2-hf-2026-11-27",
+  "note": "V4.2 行业高频数据（扩展至20个流动性主力期货，覆盖23个周期/资源/化工/航运赛道）。futures 计入 E1（第5个来源家族 hf_data，lag 0）；endorse 只做 B 层背书（展示用，不改状态）。tracks 里 1=指标上行利好该赛道，-1=指标下行利好。",
+  "futures": [
+    {"id": "LH0", "name": "生猪", "tracks": {"猪肉": 1}},
+    {"id": "JD0", "name": "鸡蛋", "tracks": {"鸡肉": 1}},
+    {"id": "RB0", "name": "螺纹钢", "tracks": {"普钢": 1}},
+    {"id": "HC0", "name": "热轧卷板", "tracks": {"钢加工": 1, "特种钢": 1}},
+    {"id": "CU0", "name": "沪铜", "tracks": {"铜": 1}},
+    {"id": "AL0", "name": "沪铝", "tracks": {"铝": 1}},
+    {"id": "ZN0", "name": "沪锌", "tracks": {"铅锌": 1}},
+    {"id": "NI0", "name": "沪镍", "tracks": {"小金属": 1}},
+    {"id": "AU0", "name": "黄金", "tracks": {"黄金": 1}},
+    {"id": "LC0", "name": "碳酸锂", "tracks": {"锂矿": 1}},
+    {"id": "FG0", "name": "玻璃", "tracks": {"玻璃": 1}},
+    {"id": "SA0", "name": "纯碱", "tracks": {"化工原料": 1}},
+    {"id": "TA0", "name": "PTA", "tracks": {"化纤": 1}},
+    {"id": "L0", "name": "塑料", "tracks": {"塑料": 1}},
+    {"id": "RU0", "name": "橡胶", "tracks": {"橡胶": 1}},
+    {"id": "SC0", "name": "原油", "tracks": {"石油开采": 1, "石油加工": 1}},
+    {"id": "JM0", "name": "焦煤", "tracks": {"煤炭开采": 1}},
+    {"id": "SP0", "name": "纸浆", "tracks": {"造纸": 1}},
+    {"id": "MA0", "name": "甲醇", "tracks": {"农药化肥": 1}},
+    {"id": "EC0", "name": "集运欧线", "tracks": {"航运概念": 1, "水运": 1}}
+  ],
+  "event": {
+    "vol_window": 120,
+    "min_vol_obs": 60,
+    "ret_window": 20,
+    "z_on": 1.0,
+    "z_strong": 2.0,
+    "cap_sigma": 3.0
+  },
+  "endorse": [
+    {
+      "id": "hog_capacity",
+      "name": "能繁母猪存栏",
+      "source": "futures_hog_supply",
+      "source_arg": "生猪产能",
+      "period_col": "周期",
+      "field": "能繁母猪存栏",
+      "lag_days": 25,
+      "rule": "change_3p",
+      "threshold": 0.01,
+      "tracks": {"猪肉": -1}
+    },
+    {
+      "id": "electricity",
+      "name": "全社会用电量同比",
+      "source": "macro_china_society_electricity",
+      "period_col": "统计时间",
+      "field": "全社会用电量同比",
+      "lag_days": 20,
+      "rule": "level",
+      "up": 5.0,
+      "down": 2.0,
+      "tracks": {"电力": 1, "火力发电": 1, "水力发电": 1, "新型电力": 1, "AI电力缺口，自建电厂": 1}
+    }
+  ]
+}

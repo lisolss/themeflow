@@ -1,0 +1,36 @@
+{
+  "tasks": {
+    "message_extract": "deepseek",
+    "event_normalize": "deepseek",
+    "theme_match": "deepseek",
+    "thesis_update": "deepseek",
+    "pool_proposal": "deepseek",
+    "state_explain": "deepseek",
+    "resurrection_review": "deepseek",
+    "human_briefing": "deepseek",
+    "report_render": "deepseek",
+    "human_pre_review_news": "deepseek",
+    "human_pre_review_bull": "deepseek",
+    "human_pre_review_bear": "deepseek",
+    "human_pre_review_synthesis": "deepseek",
+    "playbook_generation": "deepseek",
+    "opportunity_evidence_extract": "deepseek"
+  },
+  "features": {
+    "human_pre_review_enabled": true,
+    "external_news_agent_enabled": true
+  },
+  "providers": {
+    "deepseek": {
+      "type": "openai_compatible",
+      "base_url_env": "DEEPSEEK_BASE_URL",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "model_id": "deepseek-flash",
+      "extra": {
+        "max_completion_tokens": 8000
+      }
+    }
+  },
+  "fallback_provider": "deepseek",
+  "max_retries": 3
+}
